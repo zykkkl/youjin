@@ -19,3 +19,6 @@ dist/
 
 # Windows 控制台设备节点（勿提交）
 CON
+
+# 本地构建日志
+build-*.log
