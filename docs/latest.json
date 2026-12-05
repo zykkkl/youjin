@@ -1,6 +1,6 @@
 {
-  "versionCode": 13,
-  "versionName": "0.4.2",
-  "apkUrl": "https://github.com/zykkkl/youjin/releases/download/v0.4.2/youjin-0.4.2.apk",
-  "notes": "计划页排版进一步修正：顶部留出状态栏间距、周日期单行显示、重要性/紧急性标签完整显示。"
+  "versionCode": 14,
+  "versionName": "0.5.0",
+  "apkUrl": "https://github.com/zykkkl/youjin/releases/download/v0.5.0/youjin-0.5.0.apk",
+  "notes": "新增桌面小组件：在桌面显示一个目标的进度（进度条、百分比、连续天数），点按钮可直接记录一次、打卡或完成下一步。在 设置 → 桌面组件 里选择要展示的目标。"
 }

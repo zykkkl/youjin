@@ -1,4 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">有进</string>
+
+    <!-- 桌面组件 -->
+    <string name="widget_label">有进 · 目标进度</string>
+    <string name="widget_description">在桌面查看一个目标的进度，并直接记录或打卡。</string>
+    <string name="widget_empty_hint">还没有选择要展示的目标</string>
+    <string name="widget_empty_action">选择目标</string>
 </resources>

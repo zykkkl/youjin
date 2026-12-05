@@ -214,6 +214,7 @@ fun YoujinRoot(
                                         container.backupManager,
                                         container.updateChecker,
                                         container.aiSettingsRepository,
+                                        container.goalRepository,
                                     )
                                 }
                             }

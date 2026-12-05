@@ -4,4 +4,14 @@
     <color name="app_background">#F5F5F7</color>
     <!-- 自适应图标底色：Apple 蓝 -->
     <color name="ic_launcher_background">#0071E3</color>
+
+    <!-- 桌面组件配色（浅色） -->
+    <color name="widget_card">#FFFFFF</color>
+    <color name="widget_border">#E5E5EA</color>
+    <color name="widget_tile">#F2F2F7</color>
+    <color name="widget_label">#1D1D1F</color>
+    <color name="widget_secondary">#6E6E73</color>
+    <color name="widget_accent">#0071E3</color>
+    <color name="widget_fill">#E9E9EB</color>
+    <color name="widget_on_accent">#FFFFFF</color>
 </resources>

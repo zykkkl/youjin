@@ -3,6 +3,7 @@ package com.youjin.app.data
 import android.content.Context
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
@@ -19,6 +20,9 @@ class SettingsRepository(private val context: Context) {
         val THEME = stringPreferencesKey("theme_mode")
         val REDUCE_ANIM = booleanPreferencesKey("reduce_animations")
         val AUTO_CHECK_UPDATES = booleanPreferencesKey("auto_check_updates")
+
+        /** 桌面组件展示的目标（-1 表示未选择） */
+        val WIDGET_GOAL_ID = longPreferencesKey("widget_goal_id")
     }
 
     val themeMode: Flow<ThemeMode> = context.dataStore.data.map { prefs ->
@@ -40,5 +44,20 @@ class SettingsRepository(private val context: Context) {
 
     suspend fun setAutoCheckUpdates(value: Boolean) {
         context.dataStore.edit { it[Keys.AUTO_CHECK_UPDATES] = value }
+    }
+
+    /** 桌面组件展示的目标 ID；null 表示未选择 */
+    val widgetGoalId: Flow<Long?> = context.dataStore.data.map { prefs ->
+        prefs[Keys.WIDGET_GOAL_ID]?.takeIf { it > 0 }
+    }
+
+    suspend fun setWidgetGoalId(goalId: Long?) {
+        context.dataStore.edit { prefs ->
+            if (goalId != null && goalId > 0) {
+                prefs[Keys.WIDGET_GOAL_ID] = goalId
+            } else {
+                prefs.remove(Keys.WIDGET_GOAL_ID)
+            }
+        }
     }
 }

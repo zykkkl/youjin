@@ -16,11 +16,17 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -47,6 +53,7 @@ import com.youjin.app.ui.components.AppleNavBar
 import com.youjin.app.ui.components.AppleRow
 import com.youjin.app.ui.components.AppleSectionHeader
 import com.youjin.app.ui.components.AppleSegmented
+import com.youjin.app.ui.components.AppleSheetHandle
 import com.youjin.app.ui.components.AppleSwitch
 import com.youjin.app.ui.components.AppleTextAction
 import com.youjin.app.ui.components.ConfirmDialog
@@ -54,11 +61,13 @@ import com.youjin.app.ui.components.Hairline
 import com.youjin.app.ui.components.LocalSnackbarHost
 import com.youjin.app.ui.theme.AppleTheme
 import com.youjin.app.util.Dates
+import com.youjin.app.widget.YoujinWidgetProvider
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.io.File
 
-/** 设置页：主题、减少动效、通知权限、数据备份恢复与导出、AI 助手、关于 */
+/** 设置页：主题、减少动效、通知权限、数据备份恢复与导出、桌面组件、AI 助手、关于 */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(
     vm: SettingsViewModel,
@@ -70,6 +79,9 @@ fun SettingsScreen(
     val updateState by vm.update.collectAsStateWithLifecycle()
     val autoCheckUpdates by vm.autoCheckUpdates.collectAsStateWithLifecycle()
     val aiConfig by vm.aiConfig.collectAsStateWithLifecycle()
+    val widgetGoalId by vm.widgetGoalId.collectAsStateWithLifecycle()
+    val widgetGoals by vm.widgetGoals.collectAsStateWithLifecycle()
+    var showWidgetPicker by remember { mutableStateOf(false) }
     val snackbar = LocalSnackbarHost.current
     val scope = rememberCoroutineScope()
     val context = LocalContext.current
@@ -327,6 +339,27 @@ fun SettingsScreen(
                 )
             }
 
+            item { AppleSectionHeader("桌面组件") }
+            item {
+                AppleGroup {
+                    AppleRow(
+                        title = "主屏组件目标",
+                        subtitle = widgetGoals.firstOrNull { it.id == widgetGoalId }?.name
+                            ?: "未选择 · 组件会提示去选择",
+                        showChevron = true,
+                        onClick = { showWidgetPicker = true },
+                    )
+                }
+            }
+            item {
+                Text(
+                    "在桌面长按空白处 → 小组件 → 有进，即可添加。组件支持 4×2，可拖动调整大小；按钮会直接记录一次、打卡或完成下一步。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.secondaryLabel,
+                    modifier = Modifier.padding(start = 4.dp, top = 12.dp),
+                )
+            }
+
             item { AppleSectionHeader("AI 助手") }
             item {
                 AppleGroup {
@@ -415,6 +448,63 @@ fun SettingsScreen(
                         )
                     }
                 }
+            }
+        }
+    }
+
+    if (showWidgetPicker) {
+        val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+        ModalBottomSheet(
+            onDismissRequest = { showWidgetPicker = false },
+            sheetState = sheetState,
+            containerColor = colors.background,
+        ) {
+            Column(
+                Modifier
+                    .fillMaxWidth()
+                    .verticalScroll(rememberScrollState())
+                    .padding(horizontal = 20.dp)
+                    .padding(bottom = 28.dp)
+            ) {
+                AppleSheetHandle()
+                Spacer(Modifier.height(18.dp))
+                Text("桌面组件展示的目标", style = MaterialTheme.typography.titleMedium)
+                Spacer(Modifier.height(6.dp))
+                Text(
+                    "组件一次只展示一个目标，点按钮即可快速记录。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.secondaryLabel,
+                )
+                Spacer(Modifier.height(18.dp))
+                AppleGroup {
+                    AppleRow(
+                        title = "不展示目标",
+                        subtitle = if (widgetGoalId == null) "当前设置" else null,
+                        onClick = {
+                            vm.setWidgetGoal(null)
+                            YoujinWidgetProvider.requestRefresh(context)
+                            showWidgetPicker = false
+                        },
+                    )
+                    widgetGoals.forEach { goal ->
+                        Hairline(startIndent = 18.dp)
+                        AppleRow(
+                            title = "${goal.iconEmoji()}  ${goal.name}",
+                            subtitle = if (goal.id == widgetGoalId) "当前设置" else null,
+                            onClick = {
+                                vm.setWidgetGoal(goal.id)
+                                YoujinWidgetProvider.requestRefresh(context)
+                                showWidgetPicker = false
+                            },
+                        )
+                    }
+                }
+                Spacer(Modifier.height(12.dp))
+                Text(
+                    "如果组件显示「还没有选择目标」，点组件上的按钮也能回到这里选择。",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = colors.secondaryLabel,
+                )
             }
         }
     }

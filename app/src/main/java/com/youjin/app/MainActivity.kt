@@ -14,6 +14,7 @@ import com.youjin.app.data.ThemeMode
 import com.youjin.app.data.UpdateScheduler
 import com.youjin.app.ui.YoujinRoot
 import com.youjin.app.ui.theme.YoujinTheme
+import com.youjin.app.widget.YoujinWidgetProvider
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 
@@ -68,5 +69,11 @@ class MainActivity : ComponentActivity() {
         if (intent.getBooleanExtra(YoujinApp.EXTRA_OPEN_SETTINGS, false)) {
             openSettings = true
         }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        // 应用内数据可能已变化（记录、打卡、改目标），顺手刷新桌面组件
+        YoujinWidgetProvider.requestRefresh(this)
     }
 }

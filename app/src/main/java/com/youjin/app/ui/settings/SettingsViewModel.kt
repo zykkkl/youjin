@@ -4,12 +4,15 @@ import android.net.Uri
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.youjin.app.data.BackupManager
+import com.youjin.app.data.GoalRepository
 import com.youjin.app.data.SettingsRepository
 import com.youjin.app.data.ThemeMode
 import com.youjin.app.data.UpdateChecker
 import com.youjin.app.data.UpdateInfo
 import com.youjin.app.data.ai.AiConfig
 import com.youjin.app.data.ai.AiSettingsRepository
+import com.youjin.app.domain.Goal
+import com.youjin.app.domain.GoalStatus
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -17,6 +20,7 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -36,6 +40,7 @@ class SettingsViewModel(
     private val backup: BackupManager,
     private val updateChecker: UpdateChecker,
     private val aiSettings: AiSettingsRepository,
+    private val goals: GoalRepository,
 ) : ViewModel() {
 
     val themeMode: StateFlow<ThemeMode> = settings.themeMode
@@ -52,6 +57,17 @@ class SettingsViewModel(
     val aiConfig: StateFlow<AiConfig> = aiSettings.config
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), AiConfig())
 
+    /** 桌面组件展示的目标；null 表示未选择 */
+    val widgetGoalId: StateFlow<Long?> = settings.widgetGoalId
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    /** 可作为组件目标的选择项（进行中 / 已暂停，不含归档） */
+    val widgetGoals: StateFlow<List<Goal>> = goals.goals
+        .map { list ->
+            list.filter { it.status == GoalStatus.ACTIVE || it.status == GoalStatus.PAUSED }
+        }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
     private val _messages = MutableSharedFlow<String>(extraBufferCapacity = 4)
     val messages: SharedFlow<String> = _messages.asSharedFlow()
 
@@ -64,6 +80,10 @@ class SettingsViewModel(
 
     fun setReduceAnimations(value: Boolean) {
         viewModelScope.launch { settings.setReduceAnimations(value) }
+    }
+
+    fun setWidgetGoal(goalId: Long?) {
+        viewModelScope.launch { settings.setWidgetGoalId(goalId) }
     }
 
     fun setAutoCheckUpdates(enabled: Boolean) {

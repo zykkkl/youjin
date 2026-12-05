@@ -33,6 +33,19 @@
             </intent-filter>
         </activity>
 
+        <!-- 主屏小组件：展示一个目标并支持快速记录 -->
+        <receiver
+            android:name=".widget.YoujinWidgetProvider"
+            android:exported="true"
+            android:label="@string/widget_label">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/youjin_widget_info" />
+        </receiver>
+
         <!-- 把已下载的更新包以 content:// 形式交给系统安装器 -->
         <provider
             android:name="androidx.core.content.FileProvider"
